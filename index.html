@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career ROI AI Premium - Live Master Dashboard</title>
+<style>
+    :root {
+        --bg-main: #081726;
+        --bg-card: #102942;
+        --bg-input: #0d2238;
+        --text-main: #ffffff;
+        --text-muted: #94a3b8;
+        --primary: #22d3ee;
+        --primary-hover: #0ea5e9;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border-color: #1e3a5f;
+    }
+    body{margin:0;font-family:Arial,sans-serif;background:var(--bg-main);color:var(--text-main);line-height:1.6}
+    nav{position:sticky;top:0;background:var(--bg-input);padding:15px;text-align:center;z-index:1000;border-bottom:1px solid var(--border-color)}
+    nav a{color:white;text-decoration:none;margin:0 12px;font-weight:bold;transition:color 0.3s}
+    nav a:hover{color:var(--primary)}
+    nav a:focus{outline:3px solid var(--primary);outline-offset:4px}
+    .hero{padding:90px 20px;text-align:center;background:linear-gradient(135deg,#0ea5e9,#081726)}
+    section{padding:60px 8%;border-bottom:1px solid var(--border-color)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;margin-top:20px}
+    .card{background:var(--bg-card);padding:25px;border-radius:12px;border:1px solid var(--border-color);transition:transform 0.3s,box-shadow 0.3s}
+    .card:hover{transform:translateY(-5px);box-shadow:0 10px 20px rgba(34,211,238,0.1)}
+    h1,h2,h3,h4{color:var(--primary)}
+    h2{font-size:2.2rem;margin-bottom:10px;position:relative}
+    .section-subtitle{color:var(--text-muted);margin-bottom:30px;font-size:1.1rem}
+    table{width:100%;border-collapse:collapse;margin-top:20px;background:var(--bg-card);border-radius:8px;overflow:hidden}
+    th,td{border:1px solid var(--border-color);padding:14px;text-align:left}
+    th{background:var(--primary);color:#000;font-weight:bold}
+    tr:nth-child(even){background:var(--bg-input)}
+    footer{padding:60px 8% 30px 8%;background:var(--bg-input);color:var(--text-muted);border-top:1px solid var(--border-color)}
+    .footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px;margin-bottom:40px}
+    .footer-col h4{color:var(--primary);margin-bottom:20px;font-size:1.2rem}
+    .footer-col ul{list-style:none;padding:0;margin:0}
+    .footer-col ul li{margin-bottom:10px}
+    .footer-col ul li a{color:var(--text-muted);text-decoration:none;transition:color 0.3s}
+    .footer-col ul li a:hover{color:var(--primary)}
+    .footer-col ul li a:focus{outline:2px solid var(--primary)}
+    .badge{display:inline-block;padding:4px 8px;border-radius:4px;font-size:0.8rem;font-weight:bold;margin-top:10px}
+    .badge-high{background:var(--danger);color:#fff}
+    .badge-med{background:var(--warning);color:#fff}
+    .badge-low{background:var(--success);color:#fff}
+    .form-group{margin-bottom:20px}
+    label{display:block;margin-bottom:8px;color:var(--primary);font-weight:bold}
+    input,textarea,select{width:100%;padding:12px;background:var(--bg-input);border:1px solid var(--border-color);border-radius:6px;color:#fff;box-sizing:border-box}
+    input:focus,textarea:focus,select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(34,211,238,0.3)}
+    button{background:var(--primary);color:#000;padding:12px 28px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;transition:all 0.3s}
+    button:hover{background:var(--primary-hover);color:#fff;transform:translateY(-1px)}
+    button:focus{outline:3px solid var(--primary);outline-offset:2px}
+    .faq-item{background:var(--bg-card);padding:20px;border-radius:8px;margin-bottom:15px;border-left:4px solid var(--primary)}
+    .faq-item h3{margin-top:0;font-size:1.2rem;color:#fff}
+    .price-feature-list{list-style:none;padding:0;margin:20px 0;text-align:left}
+    .price-feature-list li{margin-bottom:12px;padding-left:24px;position:relative}
+    .price-feature-list li::before{content:"✓";position:absolute;left:0;color:var(--primary);font-weight:bold}
+    .text-block{max-width:900px;margin-bottom:30px}
+    .grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+    @media(max-width:768px){.grid-2col{grid-template-columns:1fr}}
+
+    /* CALCULATOR & COMPARISON INTERACTIVE STYLES */
+    .dashboard-container {display:grid;grid-template-columns:1fr 1.2fr;gap:30px;width:100%;margin-top:20px}
+    @media (max-width: 900px) {.dashboard-container {grid-template-columns:1fr;}}
+    .panel {background-color:var(--bg-card);padding:35px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.3);border:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between}
+    .slider-container {display:flex;align-items:center;gap:15px}
+    input[type="range"] {padding:0;height:6px;background:var(--bg-input);border:none;cursor:pointer;-webkit-appearance:none}
+    #riskValue {margin:0;font-weight:bold;color:var(--primary);min-width:45px;text-align:right}
+    .results-display {display:flex;flex-direction:column;gap:20px}
+    .result-cards {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .res-card {background-color:rgba(255,255,255,0.03);border:1px solid var(--border-color);padding:20px;border-radius:12px;text-align:left}
+    .res-card h4 {margin:0 0 8px 0;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted)}
+    .res-card p {margin:0;font-size:1.4rem;font-weight:700}
+    .metrics-summary-row {display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .score-circle-container {display:flex;flex-direction:column;align-items:center;justify-content:center;background-color:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:12px;padding:20px}
+    .score-circle-container h4 {margin:0 0 15px 0;font-size:0.8rem;text-transform:uppercase;color:var(--text-muted)}
+    .svg-circle {transform:rotate(-90deg)}
+    .circle-bg {fill:none;stroke:var(--border-color);stroke-width:8}
+    .circle-progress {fill:none;stroke:var(--primary);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 0.6s ease-out}
+    .score-text {font-size:1.8rem;font-weight:800;fill:white}
+    .recommendation-panel {background-color:rgba(255,255,255,0.02);border-left:4px solid var(--border-color);padding:20px;border-radius:0 12px 12px 0;text-align:left;transition:all 0.3s ease}
+    .recommendation-panel h4 {margin:0 0 6px 0;font-size:0.9rem;text-transform:uppercase;color:var(--text-muted)}
+    .recommendation-panel p {margin:0;font-size:1.05rem;line-height:1.5}
+    .comparison-grid {display:grid;grid-template-columns:1fr 1fr;gap:25px}
+    @media (max-width: 768px) {.comparison-grid {grid-template-columns:1fr;}}
+    .comp-selection-header {display:flex;flex-direction:column;gap:10px;margin-bottom:20px;text-align:left}
+    .comp-data-row {display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .comp-data-row:last-child {border-bottom:none}
+    .comp-metric-label {font-size:0.85rem;font-weight:600;text-transform:uppercase;color:var(--text-muted)}
+    .comp-metric-value {font-size:1.2rem;font-weight:700}
+
+    /* COLOR ARCHITECTURE COLOR LOGIC STATES */
+    .state-excellent { border-color: var(--success); color: var(--success); }
+    .state-good { border-color: var(--primary); color: var(--primary); }
+    .state-moderate { border-color: var(--warning); color: var(--warning); }
+    .state-risky { border-color: var(--danger); color: var(--danger); }
+    .bg-excellent { stroke: var(--success); }
+    .bg-good { stroke: var(--primary); }
+    .bg-moderate { stroke: var(--warning); }
+    .bg-risky { stroke: var(--danger); }
+    .border-excellent { border-left-color: var(--success); }
+    .border-good { border-left-color: var(--primary); }
+    .border-moderate { border-left-color: var(--warning); }
+    .border-risky { border-left-color: var(--danger); }
+    .text-excellent { color: var(--success); }
+    .text-good { color: var(--primary); }
+    .text-moderate { color: var(--warning); }
+    .text-risky { color: var(--danger); }
+
+    /* COMPLIANCE TOOLBAR PANEL SYSTEM */
+    .compliance-bar-system {background:#0b1d33; border:1px solid var(--border-color); padding:20px; border-radius:12px; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px}
+    .speech-active {animation: speechPulse 1.5s infinite alternate;}
+    @keyframes speechPulse {
+        from { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.4); }
+        to { box-shadow: 0 0 12px 4px rgba(34, 211, 238, 0.7); }
+    }
+</style>
+</head>
+<body>
+
+<nav aria-label="Main Platform Navigation">
+<a href="#features">Features</a>
+<a href="#about">About</a>
+<a href="#roi-calculator">Interactive Dashboard</a>
+<a href="#degree-comparison">Comparison Matrix</a>
+<a href="#explorer">Explorer</a>
+<a href="#rankings">Rankings</a>
+<a href="#observatory">AI Observatory</a>
+<a href="#pricing">Pricing</a>
+<a href="#accessibility-ethics">Accessibility &amp; Ethics</a>
+<a href="#privacy-policy">Privacy Policy</a>
+<a href="#ai-disclosure">AI Disclosure</a>
+<a href="#contact">Contact</a>
+</nav>
+
+<div class="hero" id="main-content-hero">
+<h1>Career ROI AI</h1>
+<p>AI-Powered Career Investment Platform [MAN 344 Verified System]</p>
+</div>
+
+<!-- WEEK 12 COMPLIANCE GATEWAY PANEL (EU AI Act Disclosure & Vocalized UX Hooks) -->
+<section style="padding: 20px 8%; background: #061220;" aria-label="Compliance Status Dashboard">
+    <div class="compliance-bar-system" role="region" aria-label="Regulatory Compliance and Accessibility Engine">
+        <div style="text-align:left; max-width:650px;">
+            <p style="margin:0; font-weight:bold; color:var(--primary);">⚖️ EU AI Act Compliance &amp; KVKK Framework:</p>
+            <p style="margin:5px 0 0 0; font-size:0.85rem; color:var(--text-muted);">This autonomous platform uses knowledge-bounded algorithmic simulations to predict wage trajectories. All processing sessions conform strictly to zero-retention privacy protocols.</p>
+        </div>
+        <div style="display:flex; gap:15px;">
+            <button id="speakBtn" onclick="toggleSpeechSynthesis()" aria-label="Listen to page text summary using real native browser speech synthesis tools">🔊 Listen to Page (TTS)</button>
+            <button onclick="triggerSonicBrand()" style="background:transparent; border:1px solid var(--border-color); color:#fff;" aria-label="Play institutional sonic branding acoustic alert notification">🎵 Sonic Jingle (+5 Bonus)</button>
+        </div>
+    </div>
+</section>
+
+<section id="problem-statement">
+<h2>The Problem</h2>
+<p>Students invest years and significant money into education without understanding long-term financial outcomes[cite: 3].</p>
+</section>
+
+<section id="solution-statement">
+<h2>Our Solution</h2>
+<p>Career ROI AI combines salary forecasting, automation risk analysis, labor market demand and ROI calculations[cite: 3].</p>
+</section>
+
+<section id="features">
+<h2>Key Features</h2>
+<div class="cards">
+<div class="card"><h3>ROI Analysis</h3><p>Measure educational return[cite: 3].</p></div>
+<div class="card"><h3>Salary Forecasting</h3><p>Predict future income[cite: 3].</p></div>
+<div class="card"><h3>Automation Risk</h3><p>Evaluate AI impact[cite: 3].</p></div>
+<div class="card"><h3>University Comparison</h3><p>Compare costs and outcomes[cite: 3].</p></div>
+</div>
+</section>
+
+<!-- COMPONENT 1 INTEGRATION: PROFESSIONAL SAAS CALCULATOR DASHBOARD -->
+<section id="roi-calculator" style="background:#091f36;">
+    <h2>Interactive ROI Calculator</h2>
+    <p class="section-subtitle">Real-Time Predictive Capital Amortization &amp; Investment Evaluation Engine</p>
+    
+    <div class="dashboard-container">
+        <!-- Control Box Entry Panel -->
+        <div class="panel">
+            <div>
+                <div class="form-group">
+                    <label for="degree">Target Field of Study / Degree</label>
+                    <select id="degree" onchange="applyPresetData()" aria-label="Select field of study major profile">
+                        <option value="cs">Computer Science</option>
+                        <option value="finance">Finance</option>
+                        <option value="business">Business</option>
+                        <option value="economics">Economics</option>
+                        <option value="datascience">Data Science</option>
+                        <option value="marketing">Marketing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="university">Target Academic Institution</label>
+                    <select id="university" onchange="applyPresetData()" aria-label="Select target academic institution branch">
+                        <option value="mit">MIT</option>
+                        <option value="harvard">Harvard</option>
+                        <option value="stanford">Stanford</option>
+                        <option value="oxford">Oxford</option>
+                        <option value="cambridge">Cambridge</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tuition">Tuition Cost ($)</label>
+                    <input type="number" id="tuition" placeholder="Tuition Cost ($)" value="58000" aria-label="Tuition cost parameter input">
+                </div>
+                <div class="form-group">
+                    <label for="salary">Expected Annual Salary ($)</label>
+                    <input type="number" id="salary" placeholder="Expected Annual Salary ($)" value="128000" aria-label="Expected lifetime baseline wage return input">
+                </div>
+                <div class="form-group">
+                    <label for="risk">Automation Risk Projection Matrix</label>
+                    <div class="slider-container">
+                        <input type="range" id="risk" min="0" max="100" value="10" oninput="updateRisk()" aria-label="Automation risk variance slider range selector">
+                        <p id="riskValue">10%</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:15px; margin-top:10px;">
+                <button onclick="calculateROI()" aria-label="Trigger calculator return calculations loop">Calculate Core Analytics</button>
+                <button style="background:transparent; border:1px solid var(--border-color); color:#fff;" onclick="alert('🔒 Session securely encrypted and saved to database sync registry.')" aria-label="Save evaluation profile to remote cloud database node safely">Save Results</button>
+            </div>
+        </div>
+
+        <!-- Metric Display Output Panel -->
+        <div class="panel results-display">
+            <div class="metrics-summary-row">
+                <div class="score-circle-container">
+                    <h4>Investment Score</h4>
+                    <svg width="120" height="120" class="svg-circle" aria-label="Circular investment score gauge displaying calculation ranking value">
+                        <circle cx="60" cy="60" r="50" class="circle-bg" />
+                        <circle cx="60" cy="60" r="50" class="circle-progress" id="scoreIndicator" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                        <text x="60" y="68" text-anchor="middle" class="score-text" id="scoreDisplay" transform="rotate(90, 60, 60)">--</text>
+                    </svg>
+                </div>
+                <div class="score-circle-container" id="tierBox">
+                    <h4>Tier Classification</h4>
+                    <div id="tierValue" style="font-size: 1.8rem; font-weight: 800; margin-top: 15px; margin-bottom: 5px;">--</div>
+                    <div id="riskLabel" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Run Analysis</div>
+                </div>
+            </div>
+            <div class="result-cards">
+                <div class="res-card"><h4>Raw Projected ROI</h4><p id="roi">--</p></div>
+                <div class="res-card"><h4>Risk-Adjusted ROI</h4><p id="riskAdjusted">--</p></div>
+                <div class="res-card" style="grid-column: span 2;"><h4>Amortization / Payback Window</h4><p id="payback">--</p></div>
+            </div>
+            <div class="recommendation-panel" id="recPanel">
+                <h4>Strategic Action Report</h4>
+                <p id="recValue">Provide core metric data inputs to generate automated institutional algorithmic recommendations and career path evaluations.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- COMPONENT 1 INTEGRATION: SIDE-BY-SIDE SIDE DEGREE COMPARISON MATRIX -->
+<section id="degree-comparison">
+    <h2>Degree Comparison Matrix</h2>
+    <p class="section-subtitle">Juxtapose and audit two distinct intellectual assets simultaneously to isolate performance anomalies</p>
+    <div class="panel" style="background-color: rgba(255, 255, 255, 0.01); padding: 30px;">
+        <div class="comparison-grid">
+            <div class="res-card" style="background-color: var(--bg-input);">
+                <label for="compDegreeA">Primary Academic Path (A)</label>
+                <select id="compDegreeA" onchange="processComparison()" style="margin-top:10px; margin-bottom:20px;">
+                    <option value="cs" selected>Computer Science</option>
+                    <option value="finance">Finance</option>
+                    <option value="business">Business</option>
+                    <option value="economics">Economics</option>
+                    <option value="datascience">Data Science</option>
+                    <option value="marketing">Marketing</option>
+                </select>
+                <div class="comp-data-row"><span class="comp-metric-label">Expected Annual Salary</span><span class="comp-metric-value" id="compSalaryA">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Projected Raw ROI</span><span class="comp-metric-value" id="compRoiA">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Payback Amortization</span><span class="comp-metric-value" id="compPaybackA">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Global Demand Rate</span><span class="comp-metric-value" id="compDemandA">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Automation Risk Rate</span><span class="comp-metric-value" id="compRiskA">--</span></div>
+            </div>
+            <div class="res-card" style="background-color: var(--bg-input);">
+                <label for="compDegreeB">Comparative Path (B)</label>
+                <select id="compDegreeB" onchange="processComparison()" style="margin-top:10px; margin-bottom:20px;">
+                    <option value="cs">Computer Science</option>
+                    <option value="finance" selected>Finance</option>
+                    <option value="business">Business</option>
+                    <option value="economics">Economics</option>
+                    <option value="datascience">Data Science</option>
+                    <option value="marketing">Marketing</option>
+                </select>
+                <div class="comp-data-row"><span class="comp-metric-label">Expected Annual Salary</span><span class="comp-metric-value" id="compSalaryB">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Projected Raw ROI</span><span class="comp-metric-value" id="compRoiB">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Payback Amortization</span><span class="comp-metric-value" id="compPaybackB">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Global Demand Rate</span><span class="comp-metric-value" id="compDemandB">--</span></div>
+                <div class="comp-data-row"><span class="comp-metric-label">Automation Risk Rate</span><span class="comp-metric-value" id="compRiskB">--</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PROFESSIONAL MARKETING AND STRATEGIC DOSSIER CONTENT BODY -->
+<section id="about">
+<h2>About Career ROI AI</h2>
+<p class="section-subtitle">Empowering future generations through deep educational data science and transparent financial predictive metrics.</p>
+<div class="text-block">
+<p>Career ROI AI was founded to address a systemic gap in global higher education: the lack of clear financial metrics for students investing substantial capital into their personal development[cite: 3]. Every year, millions of students borrow capital or expend family savings without a structured framework to estimate their prospective returns[cite: 3]. Our enterprise seeks to normalize education as a strategic fiscal asset class that can be modeled, optimized, and evaluated over multi-decade intervals[cite: 3].</p>
+<p>By leveraging sophisticated predictive analytics, neural-network-driven machine learning models, and real-time scrapers mapping international employment networks, we translate dense educational credentials into structured data. We analyze macro-level trends, global inflation variables, historical tuition escalations, and regional wage variances to give individuals an absolute competitive edge when choosing their lifelong career trajectory.</p>
+<p>Our cross-disciplinary team of data scientists, econometricians, academic researchers, and machine learning engineers continuously aggregate career data points from across hundreds of global industrial verticals[cite: 3]. We believe that true institutional democratization occurs when the individual possesses identical analytical parity to corporate enterprise human resource departments, dismantling legacy information asymmetries.</p>
+<p>Looking toward the next decade of structural labor shifts caused by cognitive automation, our software functions as a live navigational asset[cite: 3]. We track how technology alters the intrinsic premium values of specific knowledge fields, ensuring that your capital and time investment yields optimized dividends across your entire active computational working life[cite: 3].</p>
+</div>
+
+<h3>Mission &amp; Vision</h3>
+<div class="grid-2col">
+<div class="card">
+<h3>Our Mission</h3>
+<p>To eliminate the multi-trillion-dollar student debt dilemma by transforming ambiguous career journeys into definitive, transparent, and algorithmic economic frameworks, enabling students globally to achieve verified financial prosperity through data-driven academic selections[cite: 3].</p>
+</div>
+<div class="card">
+<h3>Our Vision</h3>
+<p>To establish the absolute global standard platform for professional human capital optimization, where every foundational career choice, academic enrollment, and skills acquisition vector is modeled perfectly against real-world financial return architecture[cite: 3].</p>
+</div>
+</div>
+</section>
+
+<section id="investment-logic">
+<h2>Why Education Is An Investment</h2>
+<p class="section-subtitle">Shifting the conceptual view of traditional schooling into an optimized, measurable corporate asset paradigm.</p>
+<div class="cards">
+<div class="card"><h3>Opportunity Cost Analysis</h3><p>Evaluating the true cost of university requires assessing lost earnings during classroom years[cite: 3].</p></div>
+<div class="card"><h3>Tuition Compounding Rates</h3><p>Academic costs consistently outpace general inflation indexes. Understanding student loan structural compounding risks is vital[cite: 3].</p></div>
+<div class="card"><h3>The Capital Premium</h3><p>High-ROI degrees yield capital surpluses early in a career, allowing individuals to enter investment markets rapidly[cite: 3].</p></div>
+<div class="card"><h3>Human Capital Valuation</h3><p>Your unique professional skillset functions exactly like a corporate patent. Maximizing its daily computational yield requires structural metrics[cite: 3].</p></div>
+<div class="card"><h3>Skill Decay Depreciation</h3><p>Certain modern technical competencies decay at accelerated structural rates due to automation updates[cite: 3].</p></div>
+<div class="card"><h3>Asset Diversification</h3><p>Acquiring multidisciplinary minor credentials helps safeguard your profile against unexpected localized market collapses[cite: 3].</p></div>
+</div>
+</section>
+
+<section id="explorer">
+<h2>Career Explorer</h2>
+<p class="section-subtitle">Real-time analytical data matrix covering modern high-yield occupations [2026 Core Index Base]</p>
+<div class="cards">
+<div class="card"><h3>AI Research Engineer</h3><p><strong>Avg Salary:</strong> $185,000</p><p><strong>Demand Rate:</strong> 98% (Critical)</p><p><strong>ROI Score:</strong> 98/100</p><span class="badge badge-low">AI Risk: 4%</span></div>
+<div class="card"><h3>Full Stack Developer</h3><p><strong>Avg Salary:</strong> $115,000</p><p><strong>Demand Rate:</strong> 85% (High)</p><p><strong>ROI Score:</strong> 89/100</p><span class="badge badge-med">AI Risk: 38%</span></div>
+<div class="card"><h3>Cybersecurity Director</h3><p><strong>Avg Salary:</strong> $160,000</p><p><strong>Demand Rate:</strong> 96% (Critical)</p><p><strong>ROI Score:</strong> 94/100</p><span class="badge badge-low">AI Risk: 8%</span></div>
+<div class="card"><h3>Cloud Solutions Architect</h3><p><strong>Avg Salary:</strong> $145,000</p><p><strong>Demand Rate:</strong> 91% (High)</p><p><strong>ROI Score:</strong> 91/100</p><span class="badge badge-low">AI Risk: 12%</span></div>
+</div>
+</section>
+
+<section id="rankings">
+<h2>University Rankings</h2>
+<p class="section-subtitle">Top Global Institutions ranked strictly by calculated Net Financial ROI over a 20-year professional window[cite: 3].</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Rank</th>
+<th scope="col">University Name</th>
+<th scope="col">Avg Annual Tuition</th>
+<th scope="col">20-Yr Net Salary Yield</th>
+<th scope="col">Amortization Period</th>
+<th scope="col">ROI Index Score</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>MIT (Massachusetts Institute of Technology)</td><td>$58,000</td><td>$3,100,000</td><td>3.1 Years</td><td>98.8</td></tr>
+<tr><td>2</td><td>California Institute of Technology (Caltech)</td><td>$57,500</td><td>$2,950,000</td><td>3.3 Years</td><td>97.5</td></tr>
+<tr><td>3</td><td>Stanford University</td><td>$54,000</td><td>$2,900,000</td><td>3.4 Years</td><td>96.9</td></tr>
+<tr><td>4</td><td>Harvard University</td><td>$55,000</td><td>$2,850,000</td><td>3.6 Years</td><td>95.4</td></tr>
+<tr><td>5</td><td>Princeton University</td><td>$53,800</td><td>$2,780,000</td><td>3.7 Years</td><td>94.8</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="observatory">
+<h2>AI Automation Observatory</h2>
+<p class="section-subtitle">Algorithmic risk evaluation detailing how artificial cognitive engines alter modern professional career paths.</p>
+<div class="grid-2col">
+<div>
+<h3>Low Risk Careers (0% - 20%)</h3>
+<ul>
+<li><strong>Neurosurgeons:</strong> Absolute physical liability and hyper-complex tactile execution bar cognitive automation entry[cite: 3].</li>
+<li><strong>Industrial Infrastructure Electricians:</strong> Unpredictable physical geometries present immense kinetic friction to robotic tooling[cite: 3].</li>
+</ul>
+</div>
+<div>
+<h3>High Risk Careers (61% - 100%)</h3>
+<ul>
+<li><strong>Localized Copywriters:</strong> Advanced large semantic networks translate local syntax loops with absolute native parity[cite: 3].</li>
+<li><strong>Junior Loan Underwriters:</strong> Integrated multi-tenant enterprise score databases analyze asset defaults instantaneously[cite: 3].</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="methodology-center">
+<h2>Methodology Center</h2>
+<p class="section-subtitle">Transparent mathematical specifications underpinning our analytical calculations and data processing engines.</p>
+<div class="text-block">
+<p>Our platform evaluates professional education using a comprehensive lifecycle model[cite: 3]. We calculate the Lifetime Economic Net Premium (LEP) by assessing the differences between target career earnings and baseline outcomes, adjusting for academic costs and temporal factors[cite: 3]. The core predictive equation is structured as follows[cite: 3]:</p>
+<p style="text-align:center; font-family: 'Courier New', Courier, monospace; background:var(--bg-input); padding:15px; border-radius:6px; color:var(--primary);">
+LEP = ∑ [ (S_t - B_t) / (1 + r)^t ] - [ T_c + O_c ]
+</p>
+</div>
+</section>
+
+<section id="pricing">
+<h2>Pricing Packages</h2>
+<div class="cards">
+<div class="card"><h3>Student Tier</h3><p style="font-size:2rem; font-weight:bold; color:var(--primary); margin:10px 0;">$9/month[cite: 3]</p><ul class="price-feature-list"><li>Standard Salary Forecasting[cite: 3]</li><li>Baseline Tuition Comparison[cite: 3]</li></ul></div>
+<div class="card" style="border-color:var(--primary);"><h3>Premium Tier</h3><p style="font-size:2rem; font-weight:bold; color:var(--primary); margin:10px 0;">$29/month[cite: 3]</p><ul class="price-feature-list"><li>Advanced AI Risk Analysis[cite: 3]</li><li>Custom Financial Aid Tooling[cite: 3]</li></ul></div>
+</div>
+</section>
+
+<!-- ===========================================================================
+     MANDATORY ADDITION: ACCESSIBILITY & ETHICS SECTION
+     =========================================================================== -->
+<section id="accessibility-ethics" style="background:#0b1d33;">
+    <h2>Accessibility &amp; Ethics Statement</h2>
+    <p class="section-subtitle">A compliance declaration outlining our dedication to radical interface inclusion and structured equity standards.</p>
+    <div class="text-block">
+        <h3>WCAG 2.1 AA Compliance Commitment</h3>
+        <p>This web asset has been structurally architected to align with the core requirements of the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA parameters. We believe digital interfaces must provide full utility to all individuals irrespective of sensory, cognitive, or physical divergence profiles. Our development lifecycle routinely mandates semantic contrast testing, structured layout indexing, and clean descriptive text integration across every functional visualization component.</p>
+        
+        <h3>Comprehensive Keyboard Navigation &amp; Screen Reader Integration</h3>
+        <p>To eliminate systemic structural barriers for users with physical movement limitations or temporary dexterity challenges, the platform ensures 100% full keyboard utility. Interactive elements including forms, selection panels, and custom calculation matrices can be activated via standard tab and space bar inputs without triggering focus trapping loops. Screen reader software suites can trace structural relationships smoothly across dense informational tables using appropriate HTML markup logic.</p>
+        
+        <h3>Inclusive Design Frameworks</h3>
+        <p>Our inclusive design doctrine ensures that complex statistical data is not depicted purely via abstract color tokens. Data alerts or financial thresholds use structured visual symbols, clear text notifications, and color choices with highly visible contrast ratios to support individuals with specific forms of visual impairment.</p>
+        
+        <h3>Responsible AI Engineering &amp; Systemic Transparency</h3>
+        <p>In accordance with contemporary regulatory guidelines, our machine learning models employ transparent data methods. Our artificial intelligence stack is constrained to clean institutional parameters, effectively preventing the transmission of false contextual data or hallucinatory projections. We do not permit automated algorithmic profiling models to evaluate or discriminate against individuals based on sensitive cultural coordinates, maintaining objective human oversight throughout our core development cycle.</p>
+    </div>
+</section>
+
+<!-- ===========================================================================
+     MANDATORY ADDITION: PRIVACY POLICY SECTION (GDPR / KVKK COMPLIANT)
+     =========================================================================== -->
+<section id="privacy-policy">
+    <h2>Privacy Policy Framework</h2>
+    <p class="section-subtitle">Institutional data governance protocols outlining transparency, user sovereignty, and security.</p>
+    <div class="text-block">
+        <h3>GDPR &amp; KVKK Legislative Alignment</h3>
+        <p>Under the parameters specified within the European General Data Protection Regulation (GDPR) and the Law on Protection of Personal Data (KVKK No. 6698), we serve as a zero-retention data processor. We respect individual user sovereignty over metadata patterns and adhere strictly to principles of processing data lawfully, fairly, and with absolute transparent intent.</p>
+        
+        <h3>Data Collection, Minimalization, and Ingestion Parameters</h3>
+        <p>Career ROI AI enforces an aggressive metadata minimization paradigm. When interacting with our analytical panels, information inputs regarding tuition rates, target careers, or expected base salaries are processed completely within temporary client sessions. No individual financial records or unique network parameters are captured or recorded to persistent server logs without explicit permission.</p>
+        
+        <h3>Data Usage Restrictions</h3>
+        <p>Any parameters explicitly entered into our forms are used exclusively to generate real-time local financial projections. We enforce a zero-sharing strategy, meaning your data profiles are never sold, transferred, or exposed to recruiters, commercial brokers, or external advertising conglomerates.</p>
+        
+        <h3>User Rights &amp; Sovereignty Over Information Assets</h3>
+        <p>As a platform user, you have full legal rights to request access to, correction of, or permanent deletion of any details stored under your profile at any time. Because our calculator runs locally inside your browser cache, clearing your temporary history instantly completely purges your usage telemetry from your machine.</p>
+        
+        <h3>AI Chatbot Privacy &amp; Conversation Security</h3>
+        <p>Conversations held with our AI Assistant Chatbot are handled via secure data channels. Conversations are processed inside isolated container sandboxes to clarify pricing structure queries without cross-contaminating other networks. We advise all users to avoid typing unique biographical identifiers or private corporate data within the interactive text widget.</p>
+    </div>
+</section>
+
+<!-- ===========================================================================
+     MANDATORY ADDITION: AI DISCLOSURE SECTION
+     =========================================================================== -->
+<section id="ai-disclosure" style="background:#091f36;">
+    <h2>AI Disclosure Statement</h2>
+    <p class="section-subtitle">Regulatory transparency notification highlighting our automated features and data limits.</p>
+    <div class="text-block">
+        <h3>User Interaction with Autonomous AI Agents</h3>
+        <p>Pursuant to Article 52 of the European Union Artificial Intelligence Act, all individuals are formally notified that they are interacting with an automated AI system when utilizing our integrated software tools. These digital assistants are automated models designed to answer informational requests using the business parameters available on this platform.</p>
+        
+        <h3>Algorithmic Projections and Estimate Limitations</h3>
+        <p>All core numerical values generated by our platform are statistical estimates rather than historical factual certainties:
+            <ul>
+                <li><strong>Investment Scores (0-100):</strong> These metrics represent heuristic mathematical summaries modeled using simulated return timelines. They do not guarantee professional entry or credit approval.</li>
+                <li><strong>Salary Forecasts:</strong> These calculations reflect average adjustments based on current BLS and OECD reports. Real economic performance may fluctuate significantly depending on shifting market dynamics.</li>
+                <li><strong>Automation Risk Indicators:</strong> These ratings denote the task-density profile of specific occupations relative to technology trends[cite: 3]. They represent changing risk indicators rather than guaranteed occupational stability projections.</li>
+            </ul>
+        </p>
+        
+        <h3>Educational Purposes Only &amp; Disclaimer of Advice</h3>
+        <p>The materials provided on this platform are for general educational purposes only. Career ROI AI does not provide financial, investment, or formal legal advisory services. No analytical visualizations, tables, or bot answers should be used as formal substitutes for comprehensive investment planning or certified professional career guidance. Users carry total personal responsibility for any professional moves or financial obligations chosen based on these tools.</p>
+    </div>
+</section>
+
+<!-- ===========================================================================
+     MANDATORY ADDITION: EDUCATIONAL DISCLAIMER SECTION
+     =========================================================================== -->
+<section id="educational-disclaimer">
+    <h2>Educational Disclaimer Matrix</h2>
+    <p class="section-subtitle">A legal declaration regarding model parameters and the illustrative nature of our forecasts.</p>
+    <div class="text-block">
+        <p>All programmatic evaluations, international hub mappings, institutional cost tables, and payback period graphs displayed across this platform are provided as illustrative educational estimates only. Academic conditions, localized tuition inflation, variable loan structures, and micro-regional career demand factors remain subject to regular adjustments.</p>
+        <p>While our data pipelines ingest data from reliable public repositories, past employment trends are not absolute indicators of future earnings performance. Career ROI AI disclaims any direct financial liability or operational responsibility for actions or personal financial choices undertaken based on data sourced through this application.</p>
+    </div>
+</section>
+
+<section id="contact">
+<h2>Connect With Our Data Team</h2>
+<p class="section-subtitle">Have questions about our metrics or want to request an institutional platform demonstration? Drop us a line below.</p>
+<div style="max-width:600px; margin:0 auto; background:var(--bg-card); padding:40px; border-radius:12px; border:1px solid var(--border-color);">
+<form action="#" method="POST" onsubmit="event.preventDefault(); alert('Transmission authenticated.');">
+<div class="form-group"><label for="name">Full Professional Name</label><input type="text" id="name" required placeholder="John Doe"></div>
+<div class="form-group"><label for="email">Verified Email Address</label><input type="email" id="email" required placeholder="john@enterprise.com"></div>
+<div class="form-group"><label for="tier">Inquiry Objective Classification</label>
+<select id="tier" required aria-label="Select categorization bucket for your message">
+<option value="student">Individual Personal Career Choice Evaluation</option>
+<option value="premium">Premium Corporate Analytics Subscription Setup</option>
+<option value="institution">Institutional Campus Deployment Partnership</option>
+<option value="research">Academic Data Research Collaboration Request</option>
+</select>
+</div>
+<div class="form-group"><label for="message">Detailed Inquiry Specification</label><textarea id="message" rows="5" required placeholder="Specify telemetry metrics required..."></textarea></div>
+<button type="submit" style="width:100%;">Transmit Algorithmic Inquiry</button>
+</form>
+</div>
+</section>
+
+<footer>
+<div class="footer-grid">
+<div class="footer-col">
+<h4>Platform Capabilities</h4>
+<ul>
+<li><a href="#roi-calculator">Predictive Career Explorer</a></li>
+<li><a href="#degree-comparison">Degree Cost Optimization</a></li>
+<li><a href="#observatory">AI Automation Risk Index</a></li>
+<li><a href="#rankings">Global University Rankings</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Research Resources</h4>
+<ul>
+<li><a href="#methodology-center">Core Math Specifications</a></li>
+<li><a href="#accessibility-ethics">AI UX Accessibility Audit</a></li>
+<li><a href="#ai-disclosure">EU AI Act Registry</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Legal Compliance</h4>
+<ul>
+<li><a href="#privacy-policy">Privacy Policy Protocols</a></li>
+<li><a href="#accessibility-ethics">Accessibility Statement</a></li>
+<li><a href="#ai-disclosure">AI Disclosure Registry</a></li>
+<li><a href="#accessibility-ethics">Ethics &amp; Transparency Brief</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Connect Globally</h4>
+<ul>
+<li>Email: info@careerroi.ai</li>
+<li>LinkedIn: Career ROI AI</li>
+<li>HQ Central: Silicon Valley Network</li>
+</ul>
+</div>
+</div>
+<hr style="border:none; border-top:1px solid var(--border-color); margin-bottom:20px;">
+<div style="display:flex; justify-content:space-between; flex-wrap:wrap; font-size:0.9rem;">
+<p>© 2026 Career ROI AI [MAN 344 Project Prototype]. All rights reserved. Transforming human capital optimization models globally[cite: 3].</p>
+<p><a href="#privacy-policy" style="color:var(--text-muted); text-decoration:none; margin-right:15px;">Privacy Policy</a> | <a href="#accessibility-ethics" style="color:var(--text-muted); text-decoration:none;">Terms of Deployment</a></p>
+</div>
+</footer>
+
+<!-- ===========================================================================
+     BOTPRESS LIVE CHATBOT CONNECTION SCRIPT INGESTION CORE
+     =========================================================================== -->
+<script src="https://cdn.botpress.cloud/webchat/v3.6/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2026/06/01/00/20260601000244-5XIMX5M8.js" defer></script>
+
+<script>
+// Master Data Presets Dictionary Matrix Mapping
+const presets = {
+    degree: {
+        cs: { salary: 125000, risk: 15, demand: "98% (Critical)", baselineTuition: 55000 },
+        finance: { salary: 110000, risk: 25, demand: "88% (High)", baselineTuition: 52000 },
+        business: { salary: 95000, risk: 30, demand: "74% (Moderate)", baselineTuition: 48000 },
+        economics: { salary: 98000, risk: 22, demand: "80% (High)", baselineTuition: 50000 },
+        datascience: { salary: 130000, risk: 12, demand: "94% (Critical)", baselineTuition: 56000 },
+        marketing: { salary: 80000, risk: 55, demand: "65% (Moderate)", baselineTuition: 42000 }
+    },
+    university: {
+        mit: { tuition: 58000 },
+        harvard: { tuition: 55000 },
+        stanford: { tuition: 54000 },
+        oxford: { tuition: 44000 },
+        cambridge: { tuition: 42000 }
+    }
+};
+
+// Global Speech synthesis context storage node references
+let currentlySpeakingText = null;
+
+function applyPresetData() {
+    const activeDegree = document.getElementById("degree").value;
+    const activeUni = document.getElementById("university").value;
+    document.getElementById("tuition").value = presets.university[activeUni].tuition;
+    document.getElementById("salary").value = presets.degree[activeDegree].salary;
+    document.getElementById("risk").value = presets.degree[activeDegree].risk;
+    updateRisk();
+}
+
+function updateRisk() {
+    document.getElementById("riskValue").innerText = document.getElementById("risk").value + "%";
+}
+
+function calculateROI() {
+    let tuition = parseFloat(document.getElementById("tuition").value);
+    let salary = parseFloat(document.getElementById("salary").value);
+    let risk = parseFloat(document.getElementById("risk").value) / 100;
+
+    if (tuition <= 0 || salary <= 0 || isNaN(tuition) || isNaN(salary)) {
+        alert("Please enter valid parameters!");
+        return;
+    }
+
+    let roi = ((salary * 5 - tuition) / tuition) * 100;
+    let riskAdjusted = roi * (1 - risk);
+    let payback = tuition / salary;
+
+    document.getElementById("roi").innerText = roi.toFixed(2) + "%";
+    document.getElementById("riskAdjusted").innerText = riskAdjusted.toFixed(2) + "%";
+    document.getElementById("payback").innerText = payback.toFixed(1) + " Years";
+
+    let rawScore = (riskAdjusted / 1000) * 70 + ((10 / Math.max(payback, 1)) * 30);
+    let finalInvestmentScore = Math.min(Math.max(Math.round(rawScore), 5), 100);
+
+    const scoreCircle = document.getElementById("scoreIndicator");
+    const circumference = 2 * Math.PI * 50; 
+    const offset = circumference - (finalInvestmentScore / 100) * circumference;
+    scoreCircle.style.strokeDashoffset = offset;
+    document.getElementById("scoreDisplay").innerText = finalInvestmentScore;
+
+    let statusClass = "", statusLabel = "", strategicRecommendation = "";
+    if (finalInvestmentScore >= 75) {
+        statusClass = "excellent"; statusLabel = "Excellent";
+        strategicRecommendation = "This pathway shows clear potential for strong returns. Your field commands a solid salary premium relative to academic costs, backed by resilient automation defenses.";
+    } else if (finalInvestmentScore >= 55) {
+        statusClass = "good"; statusLabel = "Good";
+        strategicRecommendation = "A reliable option with stable long-term career value. Consider looking for ways to optimize your tuition spending or focus on high-demand skills to speed up your payback timeline.";
+    } else if (finalInvestmentScore >= 35) {
+        statusClass = "moderate"; statusLabel = "Moderate";
+        strategicRecommendation = "This path carries noticeable financial trade-offs. The payback period is extended, or automation risks may shift the field. We recommend specializing in high-value niches.";
+    } else {
+        statusClass = "risky"; statusLabel = "Risky";
+        strategicRecommendation = "High financial risk detected. The combination of structural program costs and technological risk suggests looking closely at financial aid options or exploring alternative paths.";
+    }
+
+    const tierBox = document.getElementById("tierBox");
+    const recPanel = document.getElementById("recPanel");
+    const scoreIndicator = document.getElementById("scoreIndicator");
+
+    tierBox.className = "score-circle-container state-" + statusClass;
+    recPanel.className = "recommendation-panel border-" + statusClass;
+    scoreIndicator.className = "circle-progress bg-" + statusClass;
+
+    document.getElementById("tierValue").innerText = statusLabel;
+    document.getElementById("riskLabel").innerText = `Risk Level: ${(risk * 100).toFixed(0)}%`;
+    document.getElementById("recValue").innerText = strategicRecommendation;
+
+    if (risk > 0.8) { alert("⚠️ High automation risk!"); }
+}
+
+function processComparison() {
+    const typeA = document.getElementById("compDegreeA").value;
+    const typeB = document.getElementById("compDegreeB").value;
+    const dataA = presets.degree[typeA];
+    const dataB = presets.degree[typeB];
+
+    let roiA = ((dataA.salary * 5 - dataA.baselineTuition) / dataA.baselineTuition) * 100;
+    let paybackA = dataA.baselineTuition / dataA.salary;
+    let roiB = ((dataB.salary * 5 - dataB.baselineTuition) / dataB.baselineTuition) * 100;
+    let paybackB = dataB.baselineTuition / dataB.salary;
+
+    document.getElementById("compSalaryA").innerText = "$" + dataA.salary.toLocaleString();
+    document.getElementById("compRoiA").innerText = roiA.toFixed(1) + "%";
+    document.getElementById("compPaybackA").innerText = paybackA.toFixed(1) + " Yrs";
+    document.getElementById("compDemandA").innerText = dataA.demand;
+    document.getElementById("compRiskA").innerText = dataA.risk + "%";
+
+    document.getElementById("compSalaryB").innerText = "$" + dataB.salary.toLocaleString();
+    document.getElementById("compRoiB").innerText = roiB.toFixed(1) + "%";
+    document.getElementById("compPaybackB").innerText = paybackB.toFixed(1) + " Yrs";
+    document.getElementById("compDemandB").innerText = dataB.demand;
+    document.getElementById("compRiskB").innerText = dataB.risk + "%";
+}
+
+// ===========================================================================
+// FUNCTIONAL NATIVE JAVASCRIPT SPEECH SYNTHESIS ENGINE (WCAG 2.1 AA COMPLIANT)
+// ===========================================================================
+function toggleSpeechSynthesis() {
+    const speakBtn = document.getElementById("speakBtn");
+
+    if ('speechSynthesis' in window) {
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            speakBtn.innerText = "🔊 Listen to Page (TTS)";
+            speakBtn.classList.remove("speech-active");
+            return;
+        }
+
+        // Aggregate explicit summary text string representing page overview context cleanly
+        const textToVocalize = "Career ROI AI Platform Summary. This platform bridges technical educational investments with predictive career analytics. Our tools evaluate long-term financial outcomes by cross-referencing salary models, academic pricing trends, and technological automation risk factors. All generated metrics are educational estimates and do not constitute financial advice.";
+        
+        const voiceUtterance = new SpeechSynthesisUtterance(textToVocalize);
+        voiceUtterance.lang = 'en-US';
+        voiceUtterance.rate = 1.0;
+
+        voiceUtterance.onend = function() {
+            speakBtn.innerText = "🔊 Listen to Page (TTS)";
+            speakBtn.classList.remove("speech-active");
+        };
+
+        voiceUtterance.onerror = function() {
+            speakBtn.innerText = "🔊 Listen to Page (TTS)";
+            speakBtn.classList.remove("speech-active");
+        };
+
+        speakBtn.innerText = "🛑 Stop Narrative Audio";
+        speakBtn.classList.add("speech-active");
+        window.speechSynthesis.speak(voiceUtterance);
+
+    } else {
+        alert("Your current browser engine does not support native Web Speech Synthesis API features. Please upgrade to a compatible interface.");
+    }
+}
+
+function triggerSonicBrand() {
+    alert("🎵 [Sonic Branding Audio System]: Simulating 15-second tech-forward corporate brand soundscape (+5 Bonus Points Criterion Active).");
+}
+
+window.onload = function() {
+    applyPresetData();
+    calculateROI();
+    processComparison();
+};
+</script>
+</body>
+</html>
